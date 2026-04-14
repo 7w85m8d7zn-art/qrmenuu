@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ember Restaurant</title>
+<style>
+  :root {
+    --black: #0a0a0a;
+    --gold: #d4a843;
+    --white: #ffffff;
+    --gray: #888888;
+    --cream: #faf8f5;
+    --dark2: #1a1a1a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    background: var(--black);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ========== WELCOME ========== */
+  #welcome-page {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    position: relative; overflow: hidden;
+    background: var(--black);
+  }
+
+  .w-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 70% 50% at 50% 30%, rgba(192,57,43,0.15) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 40% at 80% 80%, rgba(212,168,67,0.08) 0%, transparent 50%);
+  }
+  .w-lines {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+  .w-content {
+    position: relative; z-index: 10;
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 60px 32px; text-align: center;
+  }
+  .w-badge {
+    display: inline-flex; align-items: center;
+    background: rgba(212,168,67,0.1);
+    border: 1px solid rgba(212,168,67,0.25);
+    border-radius: 4px; padding: 6px 16px; margin-bottom: 32px;
+    animation: fadeIn 0.6s ease both;
+  }
+  .w-badge span { font-size: 11px; color: var(--gold); letter-spacing: 0.25em; text-transform: uppercase; }
+  .w-logo-icon {
+    width: 80px; height: 80px;
+    border: 1px solid rgba(212,168,67,0.3);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 20px; font-size: 36px; position: relative;
+    animation: fadeInDown 0.7s ease 0.1s both;
+  }
+  .w-logo-icon::before, .w-logo-icon::after {
+    content: ''; position: absolute; width: 8px; height: 8px; background: var(--gold);
+  }
+  .w-logo-icon::before { top: -4px; left: -4px; }
+  .w-logo-icon::after { bottom: -4px; right: -4px; }
+  .w-name { font-size: 48px; font-weight: 800; color: var(--white); letter-spacing: 8px; text-transform: uppercase; animation: fadeInDown 0.7s ease 0.2s both; }
+  .w-name-sub { font-size: 12px; color: var(--gold); letter-spacing: 0.4em; text-transform: uppercase; margin-top: 8px; animation: fadeInDown 0.7s ease 0.3s both; }
+  .w-divider { display: flex; align-items: center; gap: 16px; margin: 32px 0; animation: fadeIn 0.7s ease 0.4s both; }
+  .w-div-line { flex: 1; max-width: 60px; height: 1px; background: rgba(212,168,67,0.3); }
+  .w-div-diamond { width: 8px; height: 8px; background: var(--gold); transform: rotate(45deg); }
+  .w-info { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 44px; animation: fadeIn 0.7s ease 0.5s both; }
+  .w-info-item { font-size: 12px; color: rgba(255,255,255,0.45); letter-spacing: 0.08em; display: flex; align-items: center; gap: 6px; }
+  .w-info-dot { width: 3px; height: 3px; border-radius: 50%; background: var(--gold); opacity: 0.5; }
+  .w-btn {
+    background: transparent; border: 1px solid var(--gold); color: var(--gold);
+    padding: 16px 44px; font-size: 13px; letter-spacing: 0.2em; text-transform: uppercase;
+    font-weight: 600; cursor: pointer; position: relative; overflow: hidden; transition: all 0.3s;
+    animation: fadeInUp 0.7s ease 0.6s both;
+  }
+  .w-btn::before { content: ''; position: absolute; inset: 0; background: var(--gold); transform: scaleX(0); transform-origin: left; transition: transform 0.3s; }
+  .w-btn:hover::before { transform: scaleX(1); }
+  .w-btn:hover { color: var(--black); }
+  .w-btn span { position: relative; z-index: 1; }
+  .w-footer { position: relative; z-index: 10; padding: 20px; text-align: center; border-top: 1px solid rgba(255,255,255,0.04); }
+  .w-footer p { font-size: 11px; color: rgba(255,255,255,0.2); letter-spacing: 0.1em; }
+  .w-footer a { color: rgba(212,168,67,0.5); text-decoration: none; font-size: 10px; }
+
+  /* ========== MENU PAGE ========== */
+  #menu-page {
+    display: none; height: 100vh;
+    flex-direction: column; background: var(--cream);
+    overflow: hidden; animation: fadeIn 0.4s ease;
+  }
+  .m-header { background: var(--black); padding: 20px 20px 0; flex-shrink: 0; }
+  .m-header-top { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+  .m-back {
+    width: 34px; height: 34px; border: 1px solid rgba(255,255,255,0.15);
+    background: transparent; color: white; font-size: 14px;
+    cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: border-color 0.2s;
+  }
+  .m-back:hover { border-color: var(--gold); color: var(--gold); }
+  .m-header-info { flex: 1; }
+  .m-name { font-size: 18px; font-weight: 800; color: white; letter-spacing: 4px; text-transform: uppercase; }
+  .m-sub { font-size: 10px; color: var(--gold); letter-spacing: 0.2em; text-transform: uppercase; margin-top: 2px; }
+  .m-logo-sm { width: 38px; height: 38px; border: 1px solid rgba(212,168,67,0.3); display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  .m-tabs { display: flex; overflow-x: auto; scrollbar-width: none; }
+  .m-tabs::-webkit-scrollbar { display: none; }
+  .m-tab {
+    background: transparent; border: none; border-bottom: 2px solid transparent;
+    padding: 10px 18px; font-size: 12px; font-weight: 600;
+    color: rgba(255,255,255,0.35); cursor: pointer; white-space: nowrap;
+    letter-spacing: 0.1em; text-transform: uppercase; flex-shrink: 0; transition: all 0.2s;
+  }
+  .m-tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+  .m-body { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; background: var(--cream); }
+  .m-section { display: none; padding: 20px 16px; }
+  .m-section.active { display: block; }
+  .m-sec-header { margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid rgba(0,0,0,0.08); }
+  .m-sec-title { font-size: 20px; font-weight: 800; color: var(--black); letter-spacing: 1px; text-transform: uppercase; }
+  .m-sec-sub { font-size: 12px; color: var(--gray); margin-top: 3px; }
+  .m-items { display: flex; flex-direction: column; gap: 10px; }
+
+  /* ITEM WITH PHOTO */
+  .m-item {
+    background: white; border-radius: 14px; overflow: hidden;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    display: flex; border-left: 3px solid transparent;
+    transition: border-color 0.2s, transform 0.15s;
+  }
+  .m-item:hover { border-left-color: var(--gold); }
+  .m-item:active { transform: scale(0.99); }
+
+  .m-item-img {
+    width: 90px; height: 90px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 38px;
+  }
+
+  .m-item-content { flex: 1; padding: 12px 14px; display: flex; flex-direction: column; justify-content: space-between; }
+  .m-item-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .m-item-name { font-size: 14px; font-weight: 700; color: var(--black); line-height: 1.3; }
+  .m-item-price { font-size: 15px; font-weight: 800; color: var(--black); flex-shrink: 0; }
+  .m-item-desc { font-size: 11px; color: var(--gray); line-height: 1.5; margin-top: 4px; }
+  .m-item-tags { display: flex; gap: 5px; margin-top: 7px; flex-wrap: wrap; }
+  .m-tag { font-size: 9px; font-weight: 700; padding: 2px 7px; border-radius: 3px; letter-spacing: 0.05em; text-transform: uppercase; }
+  .m-tag-hot { background: #fff0ee; color: #c0392b; }
+  .m-tag-new { background: #f0fff4; color: #27ae60; }
+  .m-tag-chef { background: #fffbf0; color: #d4a843; }
+  .m-tag-veg { background: #f0faf0; color: #2ecc71; }
+
+  .m-cat-div { font-size: 11px; font-weight: 700; color: var(--gray); letter-spacing: 0.2em; text-transform: uppercase; padding: 14px 0 8px; display: flex; align-items: center; gap: 10px; }
+  .m-cat-div::after { content: ''; flex: 1; height: 1px; background: rgba(0,0,0,0.06); }
+
+  .m-footer {
+    background: var(--black); padding: 12px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-shrink: 0; border-top: 1px solid rgba(212,168,67,0.15);
+  }
+  .mf-left { display: flex; flex-direction: column; gap: 2px; }
+  .mf-name { font-size: 13px; font-weight: 800; color: white; letter-spacing: 3px; text-transform: uppercase; }
+  .mf-info { font-size: 10px; color: rgba(255,255,255,0.25); letter-spacing: 0.08em; }
+  .mf-powered { font-size: 10px; color: rgba(255,255,255,0.15); }
+  .mf-powered a { color: rgba(212,168,67,0.5); text-decoration: none; }
+
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes fadeInDown { from { opacity: 0; transform: translateY(-16px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeInUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+
+<!-- WELCOME -->
+<div id="welcome-page">
+  <div class="w-bg"></div>
+  <div class="w-lines"></div>
+  <div class="w-content">
+    <div class="w-badge"><span>✦ Kadıköy · İstanbul</span></div>
+    <div class="w-logo-icon">🔥</div>
+    <div class="w-name">EMBER</div>
+    <div class="w-name-sub">Restaurant & Grill</div>
+    <div class="w-divider">
+      <div class="w-div-line"></div>
+      <div class="w-div-diamond"></div>
+      <div class="w-div-line"></div>
+    </div>
+    <div class="w-info">
+      <div class="w-info-item">🕐 12:00 – 00:00</div>
+      <div class="w-info-dot"></div>
+      <div class="w-info-item">📍 Kadıköy, İstanbul</div>
+      <div class="w-info-dot"></div>
+      <div class="w-info-item">✦ Her gün açık</div>
+    </div>
+    <button class="w-btn" onclick="openMenu()"><span>Menüyü Görüntüle →</span></button>
+  </div>
+  <div class="w-footer">
+    <p>Kadıköy, İstanbul &nbsp;·&nbsp; 0xxx xxx xx xx</p><br>
+    <a href="#">Tasarım: Magier Designs</a>
+  </div>
+</div>
+
+<!-- MENU -->
+<div id="menu-page">
+  <div class="m-header">
+    <div class="m-header-top">
+      <button class="m-back" onclick="goBack()">←</button>
+      <div class="m-header-info">
+        <div class="m-name">EMBER</div>
+        <div class="m-sub">Restaurant & Grill — Dijital Menü</div>
+      </div>
+      <div class="m-logo-sm">🔥</div>
+    </div>
+    <div class="m-tabs">
+      <button class="m-tab active" onclick="showTab('baslangic', this)">Başlangıç</button>
+      <button class="m-tab" onclick="showTab('izgara', this)">Izgara</button>
+      <button class="m-tab" onclick="showTab('pizza', this)">Pizza</button>
+      <button class="m-tab" onclick="showTab('icecek', this)">İçecek</button>
+    </div>
+  </div>
+
+  <div class="m-body">
+
+    <!-- BAŞLANGIÇ -->
+    <div class="m-section active" id="baslangic">
+      <div class="m-sec-header">
+        <div class="m-sec-title">Başlangıçlar</div>
+        <div class="m-sec-sub">Yemeğe güzel bir giriş yapın</div>
+      </div>
+      <div class="m-items">
+
+        <div class="m-item">
+          <div class="m-item-img" style="background:#fff0ee;">🍅</div>
+          <div class="m-item-content">
+            <div>
+              <div class="m-item-top">
+                <div class="m-item-name">Közlenmiş Domates Çorbası</div>
+                <div class="m-item-price">130₺</div>
+              </div>
+              <div class="m-item-desc">Közlenmiş domates, fesleğen, krema, ev ekmeği</div>
+            </div>
+            <div class="m-item-tags"><span class="m-tag m-tag-chef">Chef Önerisi</span></div>
+          </div>
+        </div>
+
+        <div class="m-item">
+          <div class="m-item-img" style="background:#fffbf0;">🧀</div>
+          <div class="m-item-content">
+            <div>
+              <div class="m-item-top">
+                <div class="m-item-name">Izgara Halloumi</div>
+                <div class="m-item-price">160₺</div>
+              </div>
+              <div class="m-item-desc">Kıbrıs peyniri, nar ekşisi, roka, çeri domates</div>
+            </div>
+            <div class="m-item-tags"><span class="m-tag m-tag-veg">Vejetaryen</span></div>
+          </div>
+        </div>
+
+        <div class="m-item">
+          <div class="m-item-img" style="background:#fff5f0;">🦐</div>
+          <div class="m-item-content">
+            <div>
+              <div class="m-item-top">
+                <div class="m-item-name">Karides Güveç</div>
+                <div class="m-item-price">220₺</div>
+              </div>
+              <div class="m-item-desc">Tereyağlı karides, sarımsak, limon, maydanoz</div>
+            </div>
+            <div class="m-item-tags"><span class="m-tag m-tag-hot">Popüler</span></div>
+          </div>
+        </div>
+
+        <div class="m-item">
+          <div class="m-item-img" style="background:#fdf6e3;">🫘</div>
+          <div class="m-item-content">
+            <div>
+              <div class="m-item-top">
+                <div class="m-item-name">Humus Tabağı</div>
+                <div class="m-item-price">105₺</div>
+              </div>
+              <div class="m-item-desc">Ev yapımı humus, zeytinyağı, paprika, sıcak pide</div>
+            </div>
+            <div class="m-item-tags"><span class="m-tag m-tag-veg">Vejetaryen</span></div>
+          </div>
+        </div>
+
+        <div class="m-cat-div">Salatalar</div>
+
+        <div class="m-item">
+          <div class="m-item-img" style="background:#f0fff4;">🥗</div>
+          <div class="m-item-content">
+            <div>
+              <div class="m-item-top">
+                <div class="m-item-name">Ember Sezar</div>
+                <div class="m-item-price">150₺</div>
+              </div>
+              <div class="m-item-desc">Izgara tavuk, parmesan, kruton, özel Sezar sos</div>
+            </div>
+            <div class="m-item-tags"><span class="m-tag m-tag-hot">Popüler</span></div>
+          </div>
+        </div>
+
+        <div class="m-item">
+          <div class="m-item-img" style="background:#f0fff4;">🥙</div>
+          <div class="m-item-content">
+            <div>
+              <div class="m-item-top">
+                <div class="m-item-name">Akdeniz Salatası</div>
+                <div class="m-item-price">125₺</div>
+              </div>
+              <div class="m-item-desc">Roka, domates, salatalık, zeytin, feta peyniri</div>
+            </div>
+            <div class="m-item-tags"><span class="m-tag m-tag-veg">Vejetaryen</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- IZGARA -->
+    <div class="m-section" id="izgara">
+      <div class="m-sec-header">
+        <div class="m-sec-title">Izgara Lezzetler</div>
+        <div class="m-sec-sub">Odun ateşinde pişirilir</div>
+      </div>
+      <div class="m-items">
+
+        <div class="m-item">
+          <div class="m-item-img" style="background:#fff0ee;">🥩</div>
+          <div class="m-item-content">
+            <div>
+              <div class="m-item-top">
+                <div class="m-item-name">Ribeye Steak 300g</div>
+                <div class="m-item-price">650₺</div>
+              </div>
+              <div class="m-item-desc">Amerikan ribeye, tereyağı, sarımsak, patates püresi</div>
+            </div>
+            <div class="m-item-tags"><span class="m-tag m-tag-chef">Chef Önerisi</span><span class="m-tag m-tag-hot">Popüler</span></div>
+          </div>
+        </div>
+
+        <div class="m-item">
+          <div class="m-item-img" style="background:#fdf0ee;">🍖</div>
+          <div class="m-item-content">
+            <div>
+              <div class="m-item-top">
+                <div class="m-item-name">Dana Antrikot 250g</div>
+                <div class="m-item-price">480₺</div>
+              </div>
+              <div class="m-item-desc">Yerli dana, mevsim sebze, közlenmiş domates</div>
+            </div>
+            <div class="m-item-tags"><span class="m-tag m-tag-hot">Popüler</span></div>
+          </div>
+        </div>
+
+        <div class="m-item">
+          <div class="m-item-img" style="background:#fff5f0;">🐟</div>
+          <div class="m-item-content">
+            <div>
+              <div class="m-item-top">
+                <div class="m-item-name">Izgara Somon</div>
+                <div class="m-item-price">360₺</div>
+              </div>
+              <div class="m-item-desc">Taze somon, limon tereyağı, kapari, pilav</div>
+            </div>
+            <div class="m-item-tags"><span class="m-tag m-tag-new">Yeni</span></div>
+          </div>
+        </div>
+
+        <div class="m-item">
+          <div class="m-item-img" style="background:#fffbf0;">🍢</div>
+          <div class="m-item-content">
+            <div>
+              <div class="m-item-top">
+                <div class="m-item-name">Tavuk Şiş</div>
+                <div class="m-item-price">240₺</div>
+              </div>
+              <div class="m-item-desc">Marine tavuk, sebze şiş, cacık, lavaş</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="m-item">
+          <div class="m-item-img" style="background:#fff0ee;">🍽️</div>
+          <div class="m-item-content">
+            <div>
+              <div class="m-item-top">
+                <div class="m-item-name">Karışık Izgara</div>
+                <div class="m-item-price">550₺</div>
+              </div>
+              <div class="m-item-desc">Dana köfte, tavuk şiş, kuzu pirzola, sebze garnitür</div>
+            </div>
+            <div class="m-item-tags"><span class="m-tag m-tag-chef">Chef Önerisi</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- PIZZA -->
+    <div class="m-section" id="pizza">
+      <div class="m-sec-header">
+        <div class="m-sec-title">Taş Fırın Pizza</div>
+        <div class="m-sec-sub">İtalyan unu, 48 saat mayalama</div>
+      </div>
+      <div class="m-items">
+
+        <div class="m-item">
+          <div class="m-item-img" style="background:#fff5f0;">🍕</div>
+          <div class="m-item-content">
+            <div>
+              <div class="m-item-top">
+                <div class="m-item-name">Margherita</div>
+                <div class="m-item-price">200₺</div>
+              </div>
+              <div class="m-item-desc">San marzano domates, buffalo mozzarella, fesleğen</div>
+            </div>
+            <div class="m-item-tags"><span class="m-tag m-tag-veg">Vejetaryen</span></div>
+          </div>
+        </div>
+
+        <div class="m-item">
+          <div class="m-item-img" style="background:#fff0ee;">🍕</div>
+          <div class="m-item-content">
+            <div>
+              <div class="m-item-top">
+                <div class="m-item-name">Ember Özel</div>
+                <div class="m-item-price">270₺</div>
+              </div>
+              <div class="m-item-desc">Dana sucuk, karamelize soğan, mantar, mozzarella</div>
+            </div>
+            <div class="m-item-tags"><span class="m-tag m-tag-hot">Popüler</span></div>
+          </div>
+        </div>
+
+        <div class="m-item">
+          <div class="m-item-img" style="background:#f5f0ff;">🍕</div>
+          <div class="m-item-content">
+            <div>
+              <div class="m-item-top">
+                <div class="m-item-name">Truffle Pizza</div>
+                <div class="m-item-price">345₺</div>
+              </div>
+              <div class="m-item-desc">Trüf yağı, kaşar, roka, parmesan, trüf dilimleri</div>
+            </div>
+            <div class="m-item-tags"><span class="m-tag m-tag-chef">Chef Önerisi</span><span class="m-tag m-tag-new">Yeni</span></div>
+          </div>
+        </div>
+
+        <div class="m-item">
+          <div class="m-item-img" style="background:#fff0ee;">🍕</div>
+          <div class="m-item-content">
+            <div>
+              <div class="m-item-top">
+                <div class="m-item-name">BBQ Tavuk</div>
+                <div class="m-item-price">250₺</div>
+              </div>
+              <div class="m-item-desc">BBQ sos, ızgara tavuk, kırmızı soğan, jalapeño</div>
+            </div>
+            <div class="m-item-tags"><span class="m-tag m-tag-hot">Acılı</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- İÇECEK -->
+    <div class="m-section" id="icecek">
+      <div class="m-sec-header">
+        <div class="m-sec-title">İçecekler</div>
+        <div class="m-sec-sub">Soğuk & sıcak seçenekler</div>
+      </div>
+      <div class="m-items">
+
+        <div class="m-cat-div">Alkolsüz</div>
+
+        <div class="m-item">
+          <div class="m-item-img" style="background:#fffde7;">🍋</div>
+          <div class="m-item-content">
+            <div>
+              <div class="m-item-top">
+                <div class="m-item-name">Taze Limonata</div>
+                <div class="m-item-price">85₺</div>
+              </div>
+              <div class="m-item-desc">Taze limon, nane, az şeker</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="m-item">
+          <div class="m-item-img" style="background:#f8f9fa;">🥛</div>
+          <div class="m-item-content">
+            <div>
+              <div class="m-item-top">
+                <div class="m-item-name">Izgara Ayran</div>
+                <div class="m-item-price">50₺</div>
+              </div>
+              <div class="m-item-desc">Köy yoğurdundan, taze çırpılmış</div>
+            </div>
+            <div class="m-item-tags"><span class="m-tag m-tag-hot">Popüler</span></div>
+          </div>
+        </div>
+
+        <div class="m-cat-div">Sıcak İçecekler</div>
+
+        <div class="m-item">
+          <div class="m-item-img" style="background:#fdf6e3;">☕</div>
+          <div class="m-item-content">
+            <div>
+              <div class="m-item-top">
+                <div class="m-item-name">Türk Kahvesi</div>
+                <div class="m-item-price">60₺</div>
+              </div>
+              <div class="m-item-desc">Geleneksel pişirme, lokum ile servis</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="m-item">
+          <div class="m-item-img" style="background:#fff8f0;">☕</div>
+          <div class="m-item-content">
+            <div>
+              <div class="m-item-top">
+                <div class="m-item-name">Filtre Kahve</div>
+                <div class="m-item-price">70₺</div>
+              </div>
+              <div class="m-item-desc">Günlük taze çekilmiş, single origin</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div><!-- end m-body -->
+
+  <div class="m-footer">
+    <div class="mf-left">
+      <div class="mf-name">EMBER</div>
+      <div class="mf-info">📍 Kadıköy · 🕐 12:00–00:00</div>
+    </div>
+    <div class="mf-powered">Tasarım: <a href="#">Magier Designs</a></div>
+  </div>
+
+</div>
+
+<script>
+  function openMenu() {
+    document.getElementById('welcome-page').style.display = 'none';
+    document.getElementById('menu-page').style.display = 'flex';
+    window.scrollTo(0, 0);
+  }
+  function goBack() {
+    document.getElementById('menu-page').style.display = 'none';
+    document.getElementById('welcome-page').style.display = 'flex';
+    window.scrollTo(0, 0);
+  }
+  function showTab(id, btn) {
+    document.querySelectorAll('.m-section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.m-tab').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+    document.querySelector('.m-body').scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+</body>
+</html>
